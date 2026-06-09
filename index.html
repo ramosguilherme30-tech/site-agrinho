@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerdeCampo • Marketplace Sustentável</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --accent: #4caf50;
+            --light: #e8f5e9;
+            --dark: #0f3d13;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8fff8;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--dark), var(--primary));
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav-links a:hover { color: #c8e6c9; }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), 
+                        url('https://source.unsplash.com/random/2000x1200/?sustainable-agriculture') center/cover no-repeat;
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            background: var(--accent);
+            color: white;
+            padding: 16px 42px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(76,175,80,0.4);
+        }
+
+        .section { padding: 5rem 0; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+
+        h2 {
+            text-align: center;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 3rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            align-items: center;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .product-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 1.5rem;
+        }
+        .price {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 6px 2px;
+        }
+
+        /* Modal Produto */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            width: 90%;
+            border-radius: 16px;
+            max-height: 90vh;
+            overflow: auto;
+        }
+
+        /* Carrinho */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100%;
+            background: white;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+            transition: 0.4s;
+            z-index: 3000;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        .cart-sidebar.open { right: 0; }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 4rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">🌱 VerdeCampo</div>
+            <ul class="nav-links">
+                <li><a href="#produtos">Produtos</a></li>
+                <li><a href="#calculadora">Calculadora</a></li>
+                <li><a href="#consultoria">Consultoria</a></li>
+                <li><a href="#" onclick="toggleCart()">🛒 Carrinho (<span id="cart-count">0</span>)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content container">
+            <h1>Marketplace de Insumos e Tecnologias Sustentáveis</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;">Biofertilizantes • Manejo Biológico • Irrigação Eficiente • Energia Solar</p>
+            <button class="btn" onclick="document.getElementById('produtos').scrollIntoView({behavior:'smooth'})">
+                Explorar Catálogo
+            </button>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="produtos" class="section">
+        <div class="container">
+            <h2>Nossos Produtos</h2>
+            
+            <div class="filters">
+                <input type="text" id="busca" placeholder="🔎 Buscar produtos..." style="flex:1; padding:14px; border-radius:8px; border:1px solid #ccc;" onkeyup="filterProducts()">
+                
+                <select id="categoria" onchange="filterProducts()" style="padding:14px; border-radius:8px;">
+                    <option value="">Todas as categorias</option>
+                    <option value="biofertilizante">Biofertilizantes</option>
+                    <option value="praga">Manejo de Pragas</option>
+                    <option value="irrigacao">Irrigação</option>
+                    <option value="solar">Energia Solar</option>
+                </select>
+                
+                <select id="certificacao" onchange="filterProducts()" style="padding:14px; border-radius:8px;">
+                    <option value="">Todas as certificações</option>
+                    <option value="organico">Orgânico</option>
+                    <option value="biodinamico">Biodinâmico</option>
+                    <option value="verde">Selo Verde</option>
+                </select>
+            </div>
+
+            <div class="product-grid" id="product-grid"></div>
+        </div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section id="calculadora" class="section" style="background: var(--light);">
+        <div class="container">
+            <h2>Calculadora de Pegada de Carbono</h2>
+            <div style="max-width: 700px; margin: 0 auto; background:white; padding:3rem; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+                <label>Área cultivada (hectares):</label>
+                <input type="number" id="area" value="100" style="width:100%; padding:12px; margin:10px 0;" oninput="calcularCarbono()">
+                
+                <label>Tipo de cultivo principal:</label>
+                <select id="cultivo" style="width:100%; padding:12px; margin:10px 0;" onchange="calcularCarbono()">
+                    <option value="1.4">Soja / Milho</option>
+                    <option value="1.1">Café</option>
+                    <option value="1.8">Hortaliças / Frutas</option>
+                    <option value="0.7">Pecuária / Pastagem</option>
+                </select>
+                
+                <div style="text-align:center; margin-top:2rem; font-size:2.2rem;">
+                    Pegada estimada: <strong id="resultado" style="color:var(--accent);">142</strong> t CO₂/ano
+                </div>
+                <p style="text-align:center; color:#2e7d32; margin-top:1rem;">
+                    Usando produtos da VerdeCampo você pode reduzir até <strong>48%</strong> dessa emissão.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONSULTORIA -->
+    <section id="consultoria" class="section">
+        <div class="container" style="text-align:center;">
+            <h2>Consultoria Técnica Agronômica</h2>
+            <p style="font-size:1.3rem; max-width:700px; margin:0 auto 2rem;">
+                Nossos engenheiros agrônomos especializados em agricultura regenerativa estão prontos para te ajudar.
+            </p>
+            <button class="btn" style="font-size:1.4rem; padding:20px 60px;" onclick="alert('✅ Consulta agendada! Um de nossos agrônomos entrará em contato em breve.')">
+                Agendar Consulta Gratuita
+            </button>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section" style="background:#f1f8e9;">
+        <div class="container">
+            <h2>O que os produtores estão dizendo</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(350px,1fr)); gap:2rem;">
+                <div style="background:white; padding:2rem; border-radius:16px;">
+                    <p>"Reduzi 35% no uso de fertilizantes químicos com o Biofertilizante Microvita. O solo melhorou visivelmente."</p>
+                    <strong>— João Mendes, Fazenda Santa Luzia (MG)</strong>
+                </div>
+                <div style="background:white; padding:2rem; border-radius:16px;">
+                    <p>"O kit de irrigação por gotejamento foi um divisor de águas. Economizei muita água e aumentei a produtividade."</p>
+                    <strong>— Ana Clara Silva, Produtora de Morango (SP)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p><strong>VerdeCampo</strong> © 2026 - Marketplace de Insumos e Tecnologias Sustentáveis</p>
+            <p>Construindo um agronegócio mais regenerativo e lucrativo</p>
+        </div>
+    </footer>
+
+    <!-- MODAL DE PRODUTO -->
+    <div class="modal" id="productModal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <!-- CARRINHO LATERAL -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <h2>🛒 Seu Carrinho</h2>
+        <div id="cartItems"></div>
+        <div style="margin-top:2rem; font-size:1.5rem; text-align:right;">
+            Total: <strong id="cartTotal">R$ 0</strong>
+        </div>
+        <button class="btn" style="width:100%; margin-top:2rem;" onclick="finalizarCompra()">Finalizar Compra</button>
+        <button onclick="toggleCart()" style="width:100%; margin-top:10px; padding:14px;">Fechar</button>
+    </div>
+
+    <script>
+        let products = [
+            {id:1, nome:"Biofertilizante Microvita", categoria:"biofertilizante", preco:189, cert:"organico", img:"https://source.unsplash.com/random/600x400/?fertilizer", descricao:"Melhora a vida microbiana do solo. Aumenta absorção de nutrientes."},
+            {id:2, nome:"Armadilha Biológica Moscarda", categoria:"praga", preco:79, cert:"verde", img:"https://source.unsplash.com/random/600x400/?trap", descricao:"Controle biológico de moscas-das-frutas e pragas voadoras."},
+            {id:3, nome:"Kit Irrigação Gotejamento 2ha", categoria:"irrigacao", preco:4890, cert:"verde", img:"https://source.unsplash.com/random/600x400/?irrigation", descricao:"Economia de até 70% de água. Ideal para hortaliças e fruticultura."},
+            {id:4, nome:"Sistema Solar Off-Grid 8kW", categoria:"solar", preco:12400, cert:"biodinamico", img:"https://source.unsplash.com/random/600x400/?solar-panel-farm", descricao:"Energia limpa para irrigação, bombas e cercas elétricas."},
+            {id:5, nome:"Composto Orgânico Premium 1 tonelada", categoria:"biofertilizante", preco:890, cert:"organico", img:"https://source.unsplash.com/random/600x400/?compost", descricao:"Enriquecido com húmus e micorrizas."},
+            {id:6, nome:"Feromônio para Lagarta", categoria:"praga", preco:145, cert:"organico", img:"https://source.unsplash.com/random/600x400/?insect", descricao:"Manejo Integrado de Pragas (MIP)."},
+            {id:7, nome:"Controlador de Irrigação Inteligente", categoria:"irrigacao", preco:1250, cert:"verde", img:"https://source.unsplash.com/random/600x400/?smart-irrigation", descricao:"Sensor de umidade + app mobile."},
+            {id:8, nome:"Kit Solar para Bomba 3HP", categoria:"solar", preco:6750, cert:"verde", img:"https://source.unsplash.com/random/600x400/?solar-pump", descricao:"Solução completa para poços e reservatórios."}
+        ];
+
+        let cart = [];
+
+        function renderProducts(filtered) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.img}" alt="${p.nome}">
+                    <div class="product-info">
+                        <h3>${p.nome}</h3>
+                        <p>${p.descricao}</p>
+                        <div class="price">R$ ${p.preco}</div>
+                        <span class="tag" style="background:#c8e6c9;">${p.cert.toUpperCase()}</span>
+                        <button onclick="showProduct(${p.id})" style="margin:10px 0; width:100%; padding:10px;">Ver Detalhes</button>
+                        <button onclick="addToCart(${p.id});" style="width:100%; padding:12px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer;">Adicionar ao Carrinho</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterProducts() {
+            const busca = document.getElementById('busca').value.toLowerCase();
+            const categoria = document.getElementById('categoria').value;
+            const cert = document.getElementById('certificacao').value;
+            
+            const filtered = products.filter(p => {
+                return (!busca || p.nome.toLowerCase().includes(busca) || p.descricao.toLowerCase().includes(busca)) &&
+                       (!categoria || p.categoria === categoria) &&
+                       (!cert || p.cert === cert);
+            });
+            renderProducts(filtered);
+        }
+
+        function showProduct(id) {
+            const p = products.find(prod => prod.id === id);
+            document.getElementById('modalContent').innerHTML = `
+                <div style="padding:2rem;">
+                    <img src="${p.img}" style="width:100%; border-radius:12px;">
+                    <h2 style="margin:1.5rem 0;">${p.nome}</h2>
+                    <p style="font-size:1.2rem;">${p.descricao}</p>
+                    <h3 style="color:var(--accent); margin:1.5rem 0;">R$ ${p.preco}</h3>
+                    <button class="btn" onclick="addToCart(${p.id}); closeModal()" style="width:100%;">Adicionar ao Carrinho</button>
+                    <button onclick="closeModal()" style="width:100%; margin-top:10px; padding:14px;">Fechar</button>
+                </div>
+            `;
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+            alert(`${product.nome} foi adicionado ao carrinho!`);
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').textContent = cart.length;
+            
+            let html = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                total += item.preco;
+                html += `
+                    <div style="display:flex; justify-content:space-between; margin:15px 0; padding-bottom:15px; border-bottom:1px solid #eee;">
+                        <div>${item.nome}</div>
+                        <div>R$ ${item.preco} <span onclick="removeFromCart(${index})" style="color:red; cursor:pointer;">✕</span></div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('cartItems').innerHTML = html || '<p>Carrinho vazio</p>';
+            document.getElementById('cartTotal').textContent = `R$ ${total}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('open');
+            updateCart();
+        }
+
+        function finalizarCompra() {
+            if (cart.length === 0) return alert("Carrinho vazio!");
+            alert("🎉 Compra realizada com sucesso! (Simulação)\n\nObrigado por escolher a agricultura sustentável.");
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+
+        function calcularCarbono() {
+            const area = parseFloat(document.getElementById('area').value) || 0;
+            const fator = parseFloat(document.getElementById('cultivo').value);
+            const total = Math.round(area * fator * 1.1);
+            document.getElementById('resultado').textContent = total;
+        }
+
+        // Inicialização
+        window.onload = () => {
+            renderProducts(products);
+            calcularCarbono();
+        };
+    </script>
+</body>
+</html>
